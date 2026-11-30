@@ -1,44 +1,27 @@
 ## MOVE and S&P 500 variance
-Treasury option-implied volatility may capture rate uncertainty that carries
-over to equities after accounting for VIX, realized variance and BAA10Y credit
-spread features.
 
-Use Yahoo daily MOVE close with a one-session lag, its 20-session point
-change and a z-score estimated from the preceding 252 NYSE sessions with at least 245 available levels. See
-[data timing and gaps](../data/README.md) for alignment and filling.
+**Hypothesis.** Treasury option-implied volatility (MOVE) carries rate uncertainty that
+reaches equities, so it should add information about S&P variance beyond VIX and
+realized variance.
 
-At each horizon (5, 21 and 63 sessions), compare VIX + RV with and without
-MOVE. Repeat with credit features in both models. For each nested pair,
-score both forecasts on identical decision dates. Report QLIKE and the
-one-sided Clark–West p-value for each pair.
+**Features.** Yahoo `^MOVE` close used one session late: the level, its 20-session point
+change, and a z-score on the 252 sessions before the decision date. Timing, fill rule
+(carry at most three sessions) and gaps are in [data/README.md](../data/README.md).
 
-The proposed advancement threshold is at least 5% lower QLIKE and a
-Clark–West p-value below 0.10 at 21 sessions for the primary VIX + RV
-comparison. The credit comparison tests whether any gain survives adding
-credit. Post the threshold to issue #13 before running forecasts.
+**Design.** At h = 5, 21 and 63 sessions, compare VIX + RV with and without MOVE on
+identical decision dates, scored by QLIKE with a one-sided Clark–West p-value. A second
+run adds the credit features to both models, to see whether any gain survives credit.
+Development sample only (2000–2017); 2018 onward stays locked.
 
-The Yahoo pull returned 3,695 closes from January 2, 2003 through December
-29, 2017, with 81 missing closes across 3,776 NYSE sessions. The longest
-gap was five sessions, March 18–22, 2013. The [diagnostic plot](move_diagnostics.png)
-shows raw closes, 20-session changes and missing sessions before filling.
+**Pre-registered threshold** (posted on #13 before running): at least 5% lower QLIKE than
+the no-signal model at h = 21 with Clark–West p < 0.10.
 
-The 81 missing sessions form 64 one-session gaps, six two-session gaps and
-one five-session gap. Requiring 252 complete prior levels after one-session
-forward-fill left 2,385 complete feature rows and removed all of 2013 and
-2015–2017. Allowing up to seven unavailable levels in the rolling window
-retained 3,504 complete rows, including at least 242 per year in 2013–2017.
-With the same rolling rule, no fill retained 2,552 rows and a two-session
-fill retained 3,518. The one-session rule keeps nearly all of the coverage
-of two-session fill while carrying fewer stale closes. These checks use
-feature availability only.
+**Scorecard.** TODO after the run: paste the `move` rows from `results/scorecard.csv`.
 
-For the scorecard, train and score each nested pair on matching eligible
-rows. Use a common evaluation sample across both pairs for the headline
-comparison if credit coverage differs. Keep 2018 onward locked.
+**Threshold met?** TODO: yes or no at h = 21, with the QLIKE reduction and p-value.
 
-Scorecard and threshold status are pending the shared harness and credit
-features. There is no empirical result yet on whether MOVE adds information.
-
+**Honest reading.** TODO: two or three sentences on what the numbers show at each
+horizon, whether the credit comparison changes it, and the limits.
 
 ## MOVE data and diagnostic plot
 
