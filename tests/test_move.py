@@ -2,41 +2,70 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from macro.data import cache, series
 from macro.data.calendar import nyse_sessions
 from macro.features.move import Move
 from macro.features.testing import assert_no_lookahead
 
-
-def test_move_uses_only_available_closes_and_prior_zscore_window():
-    dates = nyse_sessions(Move.start_date, "2005-01-03")
-    raw = pd.Series(np.arange(len(dates), dtype=float) + 50, index=dates)
-    raw.iloc[300:302] = np.nan
-    signal = Move(loader=lambda start, end: raw.loc[start:end])
-
-    assert_no_lookahead(signal, [dates[260], dates[301], dates[302]], end_date=dates[-1])
-    features = signal.run(dates[-1])
-
-    assert np.isnan(features.iloc[0]["move_level"])
-    assert features.iloc[1]["move_level"] == raw.iloc[0]
-    assert features.iloc[21]["move_change_20"] == 20
-    history = raw.iloc[:252]
-    assert features["move_z_252"].iloc[:252].isna().all()
-    assert features.iloc[253]["move_z_252"] == pytest.approx(
-        (raw.iloc[252] - history.mean()) / history.std()
-    )
-    assert features.iloc[301]["move_level"] == raw.iloc[299]
-    assert np.isnan(features.iloc[302]["move_level"])
-    assert features.iloc[303]["move_level"] == raw.iloc[302]
+END = pd.Timestamp("2017-12-29")
+OBS = nyse_sessions("2002-11-12", END)
+RAW = pd.Series(
+    80 + np.cumsum(np.random.default_rng(13).normal(0, 1.5, len(OBS))), index=OBS, name="MOVE"
+)
+RAW.iloc[400:402] = np.nan  # a two-session gap, inside the carry limit
+RAW.iloc[900:910] = np.nan  # a ten-session gap, longer than the carry limit
 
 
-def test_move_zscore_tolerates_at_most_seven_missing_levels():
-    dates = nyse_sessions(Move.start_date, "2005-01-03")
-    raw = pd.Series(np.arange(len(dates), dtype=float) + 50, index=dates)
-    raw.iloc[100:108] = np.nan
-    signal = Move(loader=lambda start, end: raw.loc[start:end])
-    features = signal.run(dates[-1])
-    assert pd.notna(features.iloc[253]["move_z_252"])
+@pytest.fixture(autouse=True)
+def fake_yahoo(tmp_path, monkeypatch):
+    """Serve RAW through the real ``load``: lagged, carried and cached in tmp."""
 
-    raw.iloc[108] = np.nan
-    features = signal.run(dates[-1])
-    assert pd.isna(features.iloc[253]["move_z_252"])
+    def fetch(source_id, start, end):
+        return RAW.loc[start:end].rename(None)
+
+    monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
+    monkeypatch.setitem(series.FETCHERS, "yahoo", fetch)
+
+
+def test_no_lookahead():
+    assert_no_lookahead(Move(), cutoffs=["2005-06-30", "2008-09-15", "2014-12-31"])
+
+
+def test_value_observed_on_s_enters_one_session_later():
+    out = Move().run(END)
+    s = OBS[1000]
+    assert out.loc[OBS[1001], "move_level"] == RAW[s]
+    assert out.loc[s, "move_level"] != RAW[s]
+
+
+def test_change_and_zscore_use_only_past_values():
+    out = Move().run(END)
+    level = series.load("MOVE", END)
+    t = pd.Timestamp("2009-06-01")
+    pos = level.index.get_loc(t)
+    assert out.loc[t, "move_change_20"] == pytest.approx(level.iloc[pos] - level.iloc[pos - 20])
+    window = level.iloc[pos - 252 : pos]
+    expected = (level.iloc[pos] - window.mean()) / window.std()
+    assert out.loc[t, "move_z_252"] == pytest.approx(expected)
+
+
+def test_zscore_tolerates_at_most_seven_missing_levels_in_the_window():
+    level = series.load("MOVE", END)
+    t = level.index[1500]
+
+    def with_gap(n):
+        gapped = level.copy()
+        gapped.iloc[1500 - 252 : 1500 - 252 + n] = np.nan
+        return Move(loader=lambda name, end: gapped.loc[:end]).run(END).loc[t, "move_z_252"]
+
+    assert pd.notna(with_gap(0))
+    assert pd.notna(with_gap(7))
+    assert pd.isna(with_gap(8))
+
+
+def test_gaps_carry_three_sessions_then_stay_missing():
+    out = Move().run(END)["move_level"]
+    last = RAW[OBS[899]]  # the last value before the ten-session gap, usable from OBS[900]
+    assert out[OBS[903]] == last
+    assert out[OBS[904:911]].isna().all()
+    assert out[OBS[911]] == RAW[OBS[910]]
