@@ -13,15 +13,30 @@ identical decision dates, scored by QLIKE with a one-sided Clark–West p-value.
 run adds the credit features to both models, to see whether any gain survives credit.
 Development sample only (2000–2017); 2018 onward stays locked.
 
-**Pre-registered threshold** (posted on #13 before running): at least 5% lower QLIKE than
+**Pre-registered threshold** (the default stated in issue #13, restated in a comment there): at least 5% lower QLIKE than
 the no-signal model at h = 21 with Clark–West p < 0.10.
 
-**Scorecard.** TODO after the run: paste the `move` rows from `results/scorecard.csv`.
+**Scorecard.** Development sample, monthly refits, evaluated against the VIX + RV baseline
+(`results/scorecard.csv`). QLIKE reduction is relative to the baseline; negative means worse.
 
-**Threshold met?** TODO: yes or no at h = 21, with the QLIKE reduction and p-value.
+| h | n | QLIKE baseline | QLIKE with MOVE | Reduction | Clark–West p |
+|---|---|---|---|---|---|
+| 5 | 143 | 0.2828 | 0.3084 | −9.1% | 0.897 |
+| 21 | 142 | 0.3681 | 0.5196 | −41.1% | 0.951 |
+| 63 | 129 | 0.6597 | 1.0229 | −55.1% | 0.922 |
 
-**Honest reading.** TODO: two or three sentences on what the numbers show at each
-horizon, whether the credit comparison changes it, and the limits.
+**Threshold met?** No. At h = 21 the reduction is −41.1% against the required +5%, and the
+Clark–West p is 0.951 against the required < 0.10. Issue #13 is labeled `not-advancing`.
+
+**Honest reading.** Adding the MOVE features made the VIX + RV forecast worse at every
+horizon, and the p-values near 0.9 say the models are worse, not merely tied. Most of
+the loss is 2008: at h = 21 QLIKE in 2008 was 3.16 with MOVE against 1.47 without. In other
+years the differences are small and mixed in sign. One possible reason is that MOVE
+reached levels in 2008 far outside the 2003–2007 range the model first trained on, so the
+fitted coefficients extrapolated badly; this was not tested. The result rests on 142
+monthly forecasts from 2006 to 2017 and essentially one crisis, so it is weak evidence
+either way. The comparison with credit features was not run because the credit signal
+(#11) is not merged yet.
 
 ## MOVE data and diagnostic plot
 
