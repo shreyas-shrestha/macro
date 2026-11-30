@@ -48,7 +48,7 @@ The three panels show the daily close, the change in index points from 20 NYSE s
 
 ### Reproduce the plot
 
-Run this from the repository root, where `pyproject.toml` is located, with `macro/features/move.py` present on your local branch.
+Run this from the repository root, where `pyproject.toml` is located, after `uv sync`.
 
 ```bash
 uv run --with matplotlib python - <<'PY'
@@ -56,11 +56,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from macro.data.calendar import nyse_sessions
-from macro.features.move import load_move
+from macro.data.yahoo import fetch
 
 start = pd.Timestamp("2003-01-01")
 end = pd.Timestamp("2017-12-31")
-close = load_move(start, end).reindex(nyse_sessions(start, end))
+close = fetch("^MOVE", start, end).reindex(nyse_sessions(start, end))
 change = close.diff(20)
 missing_dates = close.index[close.isna()]
 
