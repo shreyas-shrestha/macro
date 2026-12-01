@@ -1,0 +1,13 @@
+# Rates and yield-curve signal (#12): baseline (log RV + log VIX^2) vs baseline + yield curve.
+signal: yield_curve
+module: macro.features.yield_curve
+class: YieldCurve
+features: [t10y2y_level, t10y2y_change_20, t10y2y_z_252, dgs10_vol_20]
+horizons: [5, 21, 63]
+# Posted on #12 before any run: QLIKE at least 2% lower at one or more horizons, with
+# Clark-West p < 0.05. The config takes one horizon, so it names h = 63, where the effect
+# was expected; check h = 5 and h = 21 against the same bar in the scorecard.
+threshold:
+  horizon: 63
+  qlike_reduction: 0.02
+  clark_west_p: 0.05

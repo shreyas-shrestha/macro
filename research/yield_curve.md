@@ -1,19 +1,21 @@
 # Signal: rates and yield curve
 
-Issue #12 · Owner: Michael Zuo · Status: **not advancing** (stand-in evaluation; rerun under #10)
+Issue #12 · Owner: Michael Zuo · Status: **not advancing**
 
 ## Result in one line
 
-Adding yield-curve features to the RV + VIX benchmark made S&P 500 volatility forecasts
-slightly worse at 5, 21 and 63 days, so the signal does not meet its threshold.
+Adding yield-curve features to the RV + VIX baseline made S&P 500 volatility forecasts
+worse at 5, 21 and 63 sessions, so the signal does not meet its threshold.
 
-| Horizon (sessions) | Forecasts | QLIKE, benchmark | QLIKE, with yield curve | Change | Clark–West p |
+| Horizon (sessions) | Forecasts | QLIKE, baseline | QLIKE, with yield curve | QLIKE reduction | Clark–West p |
 |---|---|---|---|---|---|
-| 5 | 167 | 0.2580 | 0.2646 | 2.6% worse | 0.16 |
-| 21 | 166 | 0.2615 | 0.2815 | 7.7% worse | 0.25 |
-| 63 | 165 | 0.3220 | 0.3346 | 3.9% worse | 0.09 |
+| 5 | 179 | 0.2461 | 0.2523 | −2.5% | 0.48 |
+| 21 | 178 | 0.2581 | 0.2739 | −6.1% | 0.28 |
+| 63 | 177 | 0.3231 | 0.3393 | −5.0% | 0.31 |
 
-QLIKE is a forecast error, so lower is better. Forecasts are monthly, 2004 through 2017.
+QLIKE is a forecast error, so lower is better and a negative reduction means the signal
+made things worse. Forecasts are monthly, January 2003 through late 2017, from the shared
+harness (`experiments/run_signal.py`, #10). Rows are in `results/scorecard.csv`.
 
 ## Question
 
@@ -46,76 +48,87 @@ volatility, so one coefficient cannot fit both).
 
 ## Pre-registered threshold
 
-Posted on #12 before any run: advancing if the augmented model improves QLIKE by at least
-2% over the RV + VIX benchmark at one or more horizons, with Clark–West p < 0.05. Any
-effect was expected at h = 63, not h = 5.
+Posted on #12 on 17 November, before any run: advancing if the augmented model improves
+QLIKE by at least 2% over the RV + VIX benchmark at one or more horizons, with
+Clark–West p < 0.05. Any effect was expected at h = 63, not h = 5.
 
-No horizon meets either condition. The result would also fail the 5% at h = 21 bar used
-by the credit and MOVE signals.
+No horizon meets either condition: every reduction is negative and every p-value is
+above 0.25. The config (`configs/yield_curve.yaml`) takes one threshold horizon and names
+h = 63; the other two rows were checked against the same bar by hand.
 
-## How it was tested (`experiments/run_yield_curve.py`)
+## How it was tested
 
-- **Benchmark.** A regression of log realized variance over the next *h* sessions on the
-  HAR terms (log realized variance over the last 1, 5 and 22 sessions) and log VIX squared.
-- **Augmented.** The same regression plus the four features.
-- **Walk-forward.** Both models refit once a year on all data up to that point, then
-  forecast the following year's month-end dates. No forecast uses later data.
-- **Same rows.** Both models train on identical rows, so the only difference is the four
-  extra columns.
-- **Scores.** QLIKE on the variance forecasts, and a one-sided Clark–West test on the
-  log-variance errors with Newey–West standard errors.
+The shared harness, unchanged:
 
-Training starts in 2000, where the features start, so the first forecasts are in 2004.
+- **Baseline.** Ridge regression of log realized variance over the next *h* sessions on
+  log trailing 21-session realized variance and log VIX squared.
+- **Model.** The same plus the four features.
+- **Walk-forward.** Both refit once a year on all data up to that point and forecast the
+  following year's month-end dates. No forecast uses later data.
+- **Same rows.** Both train on identical rows, so the only difference is the four columns.
+- **Scores.** QLIKE on the variance forecasts and a one-sided Clark–West test on the
+  log-variance forecasts, with Newey–West standard errors.
+
+The baseline QLIKE values match the harness's own noise check row for row, which confirms
+the run used the same baseline as every other signal.
 
 ## Reading the result
 
-**The forecasts got worse, not better.** The model must estimate four extra coefficients.
-When the features carry little real information, those coefficients mostly fit noise, and
-the noise costs accuracy on new data.
+**The signal hurt at every horizon.** The model was worse than the baseline in 9 of 15
+years at h = 5, 8 of 15 at h = 21 and 9 of 15 at h = 63. It is not a case of a good
+signal spoiled by one bad stretch.
 
-**There may be a faint signal at 63 days.** Clark–West asks whether the features hold any
-information after allowing for the noise of estimating them. At h = 63 the statistic is
-positive with p = 0.09: suggestive, not significant, and not enough to improve the
-forecasts. This is the horizon where an effect was expected.
+**Most of the damage is 2008.** That year alone accounts for 89%, 86% and 75% of the
+total QLIKE gap at h = 5, 21 and 63. Leaving 2008 out, the reductions would be −0.3%,
+−1.1% and −1.9%: close to zero, still negative. This is arithmetic on the yearly table,
+done after seeing the results, so it describes the result and does not change the label.
 
-**This agrees with earlier work.** A quick literature check (papers not read in full)
-found the term spread reported as useful mainly at 6 to 12 months, well beyond the
-horizons tested here, with little out-of-sample gain at one month.
+| | h = 5 | h = 21 | h = 63 |
+|---|---|---|---|
+| 2008, baseline QLIKE | 0.271 | 0.864 | 1.599 |
+| 2008, model QLIKE | 0.353 | 1.066 | 1.778 |
+| 2008 crisis window (7 forecasts), reduction | −28% | −48% | −38% |
+
+**A possible reason, not verified.** The curve steepened through 2008 as the Fed cut
+short rates. In the earlier training years a steep curve went with calm markets, so the
+model may have read the steepening as reassuring just as volatility rose. Checking this
+needs the fitted coefficients, which the harness does not save.
+
+**No sign of an effect at 63 sessions.** An earlier stand-in evaluation hinted at one
+(Clark–West p = 0.09). Under the harness it is p = 0.31, so that hint does not hold up.
+
+**The smaller stress windows are too short to read.** The 2010, 2011 and 2015 episodes
+hold two or three forecasts each. The model does better in some of them at h = 63, but
+nothing can be concluded from so few points.
+
+See `results/figures/yield_curve_cumulative_qlike.png` for the cumulative QLIKE gain over
+time at each horizon.
 
 ## Caveats
 
-- **Stand-in evaluation.** The shared harness (#10) is not merged. This script follows
-  the README protocol, but the benchmark specification is my reading of it. Rerun under
-  #10 before the label is final.
-- **Benchmark trained from 2000.** At h = 63 it scores 0.322, against 0.302 for the HAR
-  baseline in `results/baselines.csv` over the same years, which trains from 1990. Both
-  models share this handicap, so the comparison is fair, but the levels are not directly
-  comparable with the baseline table.
 - **Overlap with MOVE.** `dgs10_vol_20` is realized rates volatility and MOVE (#13) is
-  implied rates volatility. If either advances, check them together.
+  implied rates volatility. This run scores the yield curve alone against the baseline.
 - **Holiday effect.** On sessions where the previous yield is carried forward (Columbus
   Day, Veterans Day), the daily change is zero and the next is a two-day change. This is
   what was knowable on those sessions and is left as is.
+- **Features tested as a group.** The result does not say which of the four is weakest.
 
 ## Checks
 
 - `tests/test_yield_curve.py`: `assert_no_lookahead` at three cutoffs, hand-computed
   values for each feature, and a test that today's value is outside its own z-score
   window. Both a full-sample z-score and a window that includes today make the tests fail.
-- `tests/test_run_yield_curve.py`: on simulated data, random features show no gain and a
-  feature that leaks the target shows a large one; forecasts are unchanged when later data
-  is removed.
 - No holdout data (2018 onward) was loaded.
 
 ## Reproduce
 
 ```bash
 uv run pytest
-uv run python experiments/run_yield_curve.py   # prints the table, writes results/yield_curve.csv
+uv run --with matplotlib python experiments/run_signal.py --config configs/yield_curve.yaml
 ```
 
 ## Possible follow-ups (exploratory, not part of the pre-registered test)
 
-- Rerun under #10 when it merges.
-- Longer horizons (126 and 252 sessions), where the published evidence is stronger.
-- A single feature (the slope level alone) to cut the estimation noise.
+- The slope level alone, to see whether fewer features lose less.
+- Longer horizons (126 and 252 sessions), beyond what the harness currently scores.
+- Saving the yearly coefficients to test the 2008 explanation above.
