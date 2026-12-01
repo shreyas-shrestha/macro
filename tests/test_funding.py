@@ -43,16 +43,19 @@ def test_no_lookahead():
     assert_no_lookahead(Funding(), cutoffs=cutoffs)
 
 
-@pytest.mark.skipif(
-    not (cache.CACHE_DIR / "fred" / "CPFF.parquet").exists(), reason="no cached CPFF"
-)
-def test_no_lookahead_on_cached_cpff(monkeypatch):
+def test_load_lags_cpff_one_session(monkeypatch, tmp_path):
     def no_network(*args):
         raise AssertionError("tests must not hit the network")
 
-    # load reads an existing cache file whatever its length and fetches only without one.
+    posted = CPFF.dropna()
     monkeypatch.setattr(socket.socket, "connect", no_network)
+    monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
+    # Real series.load on a fake FRED: each posting is used one session later.
+    monkeypatch.setitem(series.FETCHERS, "fred", lambda sid, start, end: posted.loc[start:end])
     monkeypatch.setattr(funding, "load", series.load)
+    level = Funding().run("2017-12-29")["cpff_level"]
+    t = SESSIONS.get_loc(pd.Timestamp("2010-06-15"))
+    assert level[SESSIONS[t]] == CPFF.iloc[t - 1]
     cutoffs = ["2003-06-30", "2008-12-15", "2009-01-06", "2016-06-30"]
     assert_no_lookahead(Funding(), cutoffs=cutoffs)
 
@@ -107,3 +110,17 @@ def test_z_score_needs_200_values():
     assert out.loc[[before, at], "cpff_level"].notna().all()
     assert np.isnan(out.loc[before, "cpff_z_252"])
     assert out.loc[at, "cpff_z_252"] == pytest.approx(99.5 / SD_200)
+
+
+def test_z_score_is_missing_not_infinite_once_a_window_goes_flat(monkeypatch):
+    # Rising CPFF, then flat at 0.07 (not exact in binary) with one missing session:
+    # pandas' running sums must still give an exact 0 s.d., so the z-score is 0 / 0.
+    flat_from = SESSIONS.get_loc(pd.Timestamp("2012-01-03"))
+    cpff = CPFF.ffill()
+    cpff.iloc[flat_from:] = 0.07
+    cpff.iloc[flat_from + 100] = np.nan
+    monkeypatch.setattr(funding, "load", lambda name, end_date: cpff.loc[:end_date])
+    z = Funding().run("2017-12-31")["cpff_z_252"]
+    assert not np.isinf(z).any()
+    assert z.loc[SESSIONS[flat_from + 251] :].isna().all()
+    assert z.loc[: SESSIONS[flat_from - 1]].notna().all()
