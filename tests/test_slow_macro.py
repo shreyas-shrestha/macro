@@ -8,6 +8,7 @@ from macro.features.slow_macro import (
     FinancialConditions,
     claims_features,
     conditions_features,
+    weekly_on_sessions,
 )
 from macro.features.testing import assert_no_lookahead
 
@@ -25,8 +26,9 @@ FIRST_ROWS = [
 ]
 SPLICED = FIRST.combine_first(ICNSA)
 
-# ANFCI first releases: the week ending Friday f is released the next Thursday f + 6,
-# except that the weeks of 2012-10-26 and 2012-11-02 were both released on 2012-11-07.
+# ANFCI first releases: the week ending Friday f is served as released on Thursday f + 6
+# (the holiday-week day; normal weeks come out Wednesday f + 5, data/README.md), except
+# that the weeks of 2012-10-26 and 2012-11-02 were both released on 2012-11-07.
 FRIDAYS = pd.date_range("2011-05-27", "2017-12-22", freq="W-FRI")
 RELEASED = FRIDAYS + pd.Timedelta(days=6)
 LATE = FRIDAYS.isin(pd.to_datetime(["2012-10-26", "2012-11-02"]))
@@ -112,6 +114,17 @@ def test_claims_vs_low_uses_the_prior_52_weeks_only():
     prior = [four_week_average(week - pd.Timedelta(weeks=k)) for k in range(1, 53)]
     expected = np.log(four_week_average(week) / min(prior))
     assert out.loc["2014-06-13", "claims_vs_low"] == pytest.approx(expected)
+
+
+def test_a_nan_release_is_not_covered_by_the_week_before():
+    # Week ending 2017-11-04 is stamped Thursday 11-09 and first used Friday 11-10.
+    stamp = pd.Timestamp("2017-11-09")
+    out = weekly_on_sessions(
+        "ICNSA", lambda w: w.mask(w.index == stamp).to_frame("x"), pd.Timestamp("2017-12-31")
+    )["x"]
+    assert out["2017-11-09"] == SPLICED["2017-10-28"]
+    assert out.loc["2017-11-10":"2017-11-16"].isna().all()
+    assert out["2017-11-17"] == SPLICED["2017-11-11"]
 
 
 def test_conditions_features_by_hand():

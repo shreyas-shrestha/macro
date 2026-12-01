@@ -39,9 +39,19 @@ def conditions_features(weekly: pd.Series) -> pd.DataFrame:
 
 
 def weekly_on_sessions(series: str, features, end_date: pd.Timestamp) -> pd.DataFrame:
-    """``features`` of ``series``'s released values, each column put on sessions."""
+    """``features`` of ``series``'s released values, each column put on sessions.
+
+    A release whose feature is NaN stays NaN on sessions until the next release, rather
+    than carrying the previous week's value: ``align`` drops NaN, so they pass through
+    it as inf, which no feature takes. Like any value, a NaN release replaces an
+    earlier-stamped one that becomes usable on the same session.
+    """
     weekly = features(raw(series, end_date))
-    out = pd.DataFrame({c: on_sessions(series, weekly[c], end_date) for c in weekly})
+    if np.isinf(weekly.to_numpy()).any():
+        raise ValueError(f"{series}: infinite feature values")
+    out = pd.DataFrame(
+        {c: on_sessions(series, weekly[c].fillna(np.inf), end_date) for c in weekly}
+    ).replace(np.inf, np.nan)
     out.index.name = INDEX_NAME
     return out
 

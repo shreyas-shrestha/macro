@@ -170,7 +170,10 @@ The long-horizon gains are 2008 alone, and every horizon loses without it (−15
 *h* = 252 if forecasts whose target window touches 2008 are dropped too). R²_OOS on
 log volatility is negative throughout, so even the QLIKE gains come from forecasting
 higher in a crisis rather than from tracking volatility better. The 2008 values also
-come from a revised index, which the Chicago Fed re-estimates with hindsight.
+come from a revised index, which the Chicago Fed re-estimates with hindsight. The
+f + 6 stamp is also early for one week: the week ending 2012-10-26 is used from
+2012-11-02, five days before its 2012-11-07 release (and six days earlier than the
+first-release run).
 
 **Conclusion.** Neither test changes the label: #14 is `not-advancing` and closes.
 Weekly claims and financial conditions add nothing to VIX and realized volatility at
