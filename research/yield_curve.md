@@ -104,6 +104,46 @@ nothing can be concluded from so few points.
 See `results/figures/yield_curve_cumulative_qlike.png` for the cumulative QLIKE gain over
 time at each horizon.
 
+## Quantile extension: the 90th percentile (optional task on #12)
+
+**Also not advancing.** The same four features do not improve a forecast of the 90th
+percentile of realized volatility. Pinball loss is worse at every horizon.
+
+| Horizon (sessions) | Forecasts | Pinball, baseline | Pinball, with yield curve | Reduction | Coverage, baseline | Coverage, model | p |
+|---|---|---|---|---|---|---|---|
+| 5 | 179 | 0.0111 | 0.0115 | −3.7% | 0.894 | 0.872 | 0.84 |
+| 21 | 178 | 0.0139 | 0.0152 | −10.0% | 0.888 | 0.865 | 0.85 |
+| 63 | 177 | 0.0172 | 0.0181 | −4.8% | 0.881 | 0.870 | 0.88 |
+
+**What this asks.** The main test scores the forecast of typical volatility. This one
+scores a ceiling: the level volatility should stay under 90% of the time. A macro signal
+could say little about a normal month and still say something about a bad one.
+
+**How it was tested** (`experiments/run_quantile.py`, `macro/backtest/quantile.py`).
+Linear quantile regression at the 0.9 quantile, with the same baseline columns, rows,
+yearly refits and month-end dates as the main harness. Scores are pinball loss (lower is
+better), coverage (share of outcomes at or below the forecast; 0.90 is the target) and a
+Diebold–Mariano test on the loss difference, which is conservative for nested models.
+The threshold in `configs/yield_curve_q90.yaml` was set before the run: pinball loss at
+least 2% lower at h = 21 with p < 0.05.
+
+**Reading.**
+
+- *The method behaves.* Baseline coverage is 0.88 to 0.89 against a target of 0.90, so
+  the baseline's ceiling held about as often as it should.
+- *The signal lowers the ceiling at the wrong time.* In 2008 the baseline's ceiling held
+  in 75% of months at h = 21 and the model's in 58%. Coverage in 2008 is lower for the
+  model at all three horizons (h = 5: 67% vs 58%; h = 63: 58% vs 50%).
+- *2008 drives the short horizons.* On the rounded yearly figures, 2008 accounts for
+  nearly all of the loss gap at h = 5 and h = 21. At h = 63 most of the gap is 2003.
+  This is description after the fact and does not change the label.
+
+Together with the main result, the yield curve fails on both the typical level and the
+upper tail, and for the same reason: going into the 2008 crisis it pointed toward calm.
+
+Rows are in `results/quantile_scorecard.csv`; forecasts in
+`results/forecasts/yield_curve_q90_h{5,21,63}.csv`, in annualized volatility.
+
 ## Caveats
 
 - **Overlap with MOVE.** `dgs10_vol_20` is realized rates volatility and MOVE (#13) is
@@ -125,10 +165,13 @@ time at each horizon.
 ```bash
 uv run pytest
 uv run --with matplotlib python experiments/run_signal.py --config configs/yield_curve.yaml
+uv run python experiments/run_quantile.py --config configs/yield_curve_q90.yaml
 ```
 
 ## Possible follow-ups (exploratory, not part of the pre-registered test)
 
+- The issue's exact feature list (DGS10 change and volatility; T10Y2Y and T10Y3M level and
+  change), which was written before any results.
+- A stress interaction, so a feature can matter only when the VIX is already high.
 - The slope level alone, to see whether fewer features lose less.
-- Longer horizons (126 and 252 sessions), beyond what the harness currently scores.
 - Saving the yearly coefficients to test the 2008 explanation above.

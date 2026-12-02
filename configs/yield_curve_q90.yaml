@@ -1,0 +1,14 @@
+# Optional extension on #12: does the yield curve improve the forecast of the 90th
+# percentile of realized volatility? Baseline (log RV + log VIX^2) vs baseline + yield curve,
+# linear quantile regression, scored by pinball loss and coverage.
+signal: yield_curve_q90
+module: macro.features.yield_curve
+class: YieldCurve
+features: [t10y2y_level, t10y2y_change_20, t10y2y_z_252, dgs10_vol_20]
+horizons: [5, 21, 63]
+quantile: 0.9
+# Post the threshold on #12 before the first run, then set it here to match.
+threshold:
+  horizon: 21
+  pinball_reduction: 0.02
+  p_value: 0.05

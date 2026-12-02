@@ -1,0 +1,4 @@
+signal,quantile,horizon,n,start,end,pinball_baseline,pinball_model,pinball_reduction,coverage_baseline,coverage_model,dm_t,dm_p,nw_lag,meets_threshold
+yield_curve_q90,0.9,5,179,2003-01-31,2017-11-30,0.0110543,0.011463,-0.0369736,0.893855,0.871508,-0.97516,0.83526,1,
+yield_curve_q90,0.9,21,178,2003-01-31,2017-10-31,0.0138544,0.0152354,-0.0996823,0.88764,0.865169,-1.05626,0.854575,1,False
+yield_curve_q90,0.9,63,177,2003-01-31,2017-09-29,0.0172376,0.0180678,-0.0481652,0.881356,0.870056,-1.17888,0.880776,3,
