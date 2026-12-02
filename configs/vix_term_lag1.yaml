@@ -1,0 +1,6 @@
+# robustness run for #16 (data/README.md): same features, one session later
+signal: vix_term_lag1
+module: macro.features.vix_term
+class: VixTerm
+kwargs: {lag: 1}
+horizons: [5, 21, 63]
