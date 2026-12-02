@@ -45,44 +45,55 @@ does not change the label.
 
 ## Scorecard
 
-`configs/credit.yaml`, run with `experiments/run_signal.py`: VIX + RV baseline vs.
-baseline + credit, ridge refit yearly, month-end decision dates 2003–2017 (the first
-refit with 504 training rows is the one for 2003). Both models use the same rows.
+Scored with the shared harness (#10): `experiments/run_signal.py` with
+`configs/credit.yaml` and `configs/credit_ex_backfill.yaml`. Ridge on log realized
+variance; baseline log trailing RV and log VIX²; yearly expanding refit, embargo *h*;
+month-end grid; every model on identical rows; the first refit with 504 training rows is
+the one for 2003. The baseline is refit on the rows where credit exists, so its scores
+can differ slightly from other signals' runs (0.3231 here at *h* = 63, 0.3233 for #15).
 
-| Run | h | n | QLIKE base | QLIKE + credit | Gain | R²_OOS | CW p |
+Development period only. Gain is the QLIKE reduction against the baseline on the same
+rows (positive is better); *p* is one-sided Clark–West; R²_OOS is on squared errors of
+log volatility. The two crisis rows come from `experiments/score_excluding.py --forecasts
+results/forecasts/credit_h21.csv --exclude 2007-08-01 2009-06-30`.
+
+| Rows | *h* | *n* | QLIKE baseline | QLIKE signal | Gain | R²_OOS | CW *p* |
 |---|---|---|---|---|---|---|---|
-| credit | 5 | 179 | 0.2461 | 0.2508 | −1.9% | −0.024 | 0.10 |
-| credit | **21** | 178 | 0.2581 | 0.2622 | **−1.6%** | −0.044 | **0.41** |
-| credit | 63 | 177 | 0.3231 | 0.3676 | −13.8% | −0.309 | 0.99 |
+| all | 5 | 179 | 0.2461 | 0.2508 | −1.9% | −0.024 | 0.10 |
+| all | **21** | 178 | 0.2581 | 0.2622 | **−1.6%** | −0.044 | **0.41** |
+| all | 63 | 177 | 0.3231 | 0.3676 | −13.8% | −0.309 | 0.99 |
+| without 2007-08 to 2009-06 | 21 | 155 | 0.2189 | 0.2272 | −3.8% | −0.058 | 0.71 |
+| 2007-08 to 2009-06 only | 21 | 23 | 0.5224 | 0.4977 | +4.7% | 0.018 | 0.22 |
 | without backfill | 5 | 165 | 0.2307 | 0.2364 | −2.5% | −0.025 | 0.09 |
 | without backfill | 21 | 165 | 0.2633 | 0.2681 | −1.8% | −0.048 | 0.43 |
 | without backfill | 63 | 165 | 0.3234 | 0.3708 | −14.6% | −0.333 | 0.99 |
 
-Gain is the QLIKE reduction; R²_OOS is on log volatility (MSE). **The pre-registered
-test fails:** at h = 21 credit makes QLIKE 1.6% worse, against a 5% improvement
-required, with *p* = 0.41. Forecasts are in `results/forecasts/credit_h{5,21,63}.csv`
-and `credit_ex_backfill_h{5,21,63}.csv`.
+Forecasts are in `results/forecasts/credit_h{5,21,63}.csv` and
+`credit_ex_backfill_h{5,21,63}.csv`.
 
-Without August 2007 to June 2009 (`experiments/score_excluding.py`), h = 21 is −3.8%
-(*p* = 0.71); inside that window it is +4.7% (*p* = 0.22).
+**Label: `not-advancing`.** The primary test fails, with a gain of −1.6% against the 5%
+bar and *p* = 0.41.
 
 ## Reading
 
-- **Credit loses in most years.** At h = 21 the summed QLIKE improvement over 178
-  month-ends is −0.73. 2008 gains 0.81, almost all of it from the 2008-09-30 forecast
-  (1.23); 2003, 2011 and 2015 lose the most. Outside 2007–2009 the largest single gain
-  is September 2005 (0.44). The forecast is usually close to the baseline (median ratio
-  0.99, 10th–90th percentile 0.89–1.21), so credit mostly adds noise.
-- **h = 63 overshoots after stress.** 2009 alone costs 4.09: from January to April the
-  forecast was 3.0–4.8 times the baseline while realized variance came in at 0.4–0.9
-  times it. 2003 costs 2.81 the same way (1.3–1.9 times the baseline from February to
-  June, realized 0.4–0.8 times).
-- **The h = 5 *p* of 0.09–0.10 is not a gain.** Clark–West tests the log forecasts while
-  QLIKE is 1.9% worse, the same split as in #15.
-- **The backfill does not matter.** Blanking 2016-10-12 to 2017-03-17 leaves the
-  z-score without 245 of its 252 sessions until after the sample, so the robustness run
-  simply has no forecasts from October 2016 on. On the 165 month-ends both runs score,
-  the forecasts are identical, because every refit through 2016 trains before the
-  backfill. The only forecasts the backfill could touch are the 13–14 month-ends it removes.
-- **Credit + MOVE (#13)** waits for PR #34 to merge. MOVE alone makes h = 21 QLIKE 41%
-  worse (PR #34), so it is not expected to rescue credit; it is reported, not judged.
+- **Credit loses in 10 of 15 years at *h* = 21.** Summed over the 178 month-ends, the
+  QLIKE improvement is −0.73. The 2008-09-30 forecast gains 1.23, more than 2008's total
+  of 0.81, so the rest of 2008 nets −0.42. The largest losses are 2003 (−0.67), 2015
+  (−0.44) and 2011 (−0.35); outside 2007–2009 the largest single gain is September 2005
+  (0.44). The forecast is usually close to the baseline: median ratio 0.99, 10th–90th
+  percentile 0.89–1.21.
+- **At *h* = 63 it overshoots after stress.** 2009 alone costs 4.09: from January to
+  April the forecast was 3.0–4.8 times the baseline while realized variance came in at
+  0.4–0.9 times it. 2003 costs 2.81 the same way (1.3–1.9 times the baseline from
+  February to June, realized 0.4–0.8 times).
+- **At *h* = 5, Clark–West *p* is 0.09–0.10 while QLIKE is 1.9–2.5% worse.** Clark–West
+  tests the log forecasts, QLIKE the variance forecasts; this is not a gain.
+- **The backfill cannot be tested here.** The z-score needs 245 valid sessions out of
+  252, and blanking 2016-10-12 to 2017-03-17 removes about 108, so it stays missing
+  until about early 2018. The robustness run therefore has no forecasts from October
+  2016 on: 14, 13 and 12 fewer month-ends at *h* = 5, 21 and 63. On the 165 month-ends
+  both runs score, the forecasts are identical: features up to 2016-09-30 use only past
+  data, and every refit through 2016 trains before the backfill. The run only rescores
+  the same forecasts on fewer dates, so the question data/README.md asks #11 is still
+  open.
+- **Credit + MOVE (#13)** waits for PR #34 to merge; it is reported, not judged.
