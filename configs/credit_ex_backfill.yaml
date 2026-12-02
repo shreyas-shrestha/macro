@@ -1,0 +1,7 @@
+# Credit (#11) without the 2016-10 to 2017-03 Moody's backfill (data/README.md).
+# Robustness only, planned on #11 before any run; it cannot change the label.
+signal: credit_ex_backfill
+module: macro.features.credit
+class: Credit
+kwargs: {exclude_backfill: true}
+horizons: [5, 21, 63]
