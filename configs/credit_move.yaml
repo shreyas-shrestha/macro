@@ -1,0 +1,8 @@
+# Credit and MOVE together (#11, #13), planned on #11 before any run: what credit adds
+# once rates volatility is in the model. Reported alongside; it cannot change the label.
+signal: credit_move
+signals:
+  - {module: macro.features.credit, class: Credit}
+  - {module: macro.features.move, class: Move}
+references: [move]
+horizons: [5, 21, 63]
