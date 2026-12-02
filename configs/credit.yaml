@@ -1,4 +1,5 @@
-# Credit spread signal (#11): baseline (log RV + log VIX^2) vs baseline + credit.
+# Credit spread signal (#11): baseline (log RV + log VIX^2) vs baseline + credit. The test
+# was posted on #11 before any run; this run decides the label.
 signal: credit
 module: macro.features.credit
 class: Credit
@@ -8,6 +9,3 @@ threshold:
   horizon: 21
   qlike_reduction: 0.05
   clark_west_p: 0.10
-# Not in one run yet (run_signal compares one signal with the baseline, #31):
-#   credit + MOVE features (#13), and Credit(exclude_backfill=True) for the
-#   2016-10 to 2017-03 Moody's backfill (data/README.md).
