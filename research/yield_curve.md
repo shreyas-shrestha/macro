@@ -144,6 +144,41 @@ upper tail, and for the same reason: going into the 2008 crisis it pointed towar
 Rows are in `results/quantile_scorecard.csv`; forecasts in
 `results/forecasts/yield_curve_q90_h{5,21,63}.csv`, in annualized volatility.
 
+## Second run: the issue's exact feature list (`rates`, exploratory)
+
+**Also not advancing.** #12 lists six features: the DGS10 21-session change and rolling
+standard deviation of daily changes, and the level and 21-session change of both T10Y2Y
+and T10Y3M. The main run above used four features and left three of those out. This run
+scores the issue's list as written (`macro/features/rates.py`, `configs/rates.yaml`).
+
+| Horizon (sessions) | Forecasts | QLIKE, baseline | QLIKE, with rates | QLIKE reduction | Clark–West p |
+|---|---|---|---|---|---|
+| 5 | 179 | 0.2461 | 0.2532 | −2.9% | 0.40 |
+| 21 | 178 | 0.2581 | 0.2696 | −4.5% | 0.10 |
+| 63 | 177 | 0.3231 | 0.3588 | −11.0% | 0.94 |
+
+Threshold, posted on #12 before the run: the issue's default, QLIKE at least 5% lower at
+h = 21 with Clark–West p < 0.10. QLIKE is 4.5% higher, so it fails. The feature list
+predates every result, but the decision to score it came after the main run failed, so
+this is exploratory. The issue gives no window for the DGS10 standard deviation; 21
+sessions was chosen before the run.
+
+**Reading.**
+
+- *Leaving three features out did not cost anything.* The six-feature set is about the
+  same as the four-feature set at h = 5 and h = 21, and clearly worse at h = 63 (−11.0%
+  against −5.0%).
+- *The loss is spread wider.* 2008 is still the largest single year at h = 5 and h = 21,
+  but at h = 63 most of the gap comes from 2003, 2005, 2007 and 2011. Two slope levels
+  that move together give the model more room to fit noise, which is what the longer
+  horizon shows.
+- *The Clark–West p of 0.10 at h = 21 is not a pass.* It sits beside a QLIKE that got
+  worse, the same pattern the stand-in run showed and the harness did not confirm.
+
+This is the third test of the yield curve on the same sample (four features, the 90th
+percentile, the issue's six features), and all three fail. Each further variant on this
+sample makes a chance pass more likely, so any that are run should be read with that in mind.
+
 ## Caveats
 
 - **Overlap with MOVE.** `dgs10_vol_20` is realized rates volatility and MOVE (#13) is
@@ -166,12 +201,11 @@ Rows are in `results/quantile_scorecard.csv`; forecasts in
 uv run pytest
 uv run --with matplotlib python experiments/run_signal.py --config configs/yield_curve.yaml
 uv run python experiments/run_quantile.py --config configs/yield_curve_q90.yaml
+uv run --with matplotlib python experiments/run_signal.py --config configs/rates.yaml
 ```
 
 ## Possible follow-ups (exploratory, not part of the pre-registered test)
 
-- The issue's exact feature list (DGS10 change and volatility; T10Y2Y and T10Y3M level and
-  change), which was written before any results.
 - A stress interaction, so a feature can matter only when the VIX is already high.
 - The slope level alone, to see whether fewer features lose less.
 - Saving the yearly coefficients to test the 2008 explanation above.

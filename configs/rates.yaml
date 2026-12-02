@@ -1,0 +1,22 @@
+# Rates signal, the feature list exactly as written on #12 (exploratory second run):
+# baseline (log RV + log VIX^2) vs baseline + the six rates features.
+# EXPLORATORY: run after the pre-registered yield_curve test failed. The feature list
+# predates every result, but the decision to score it does not.
+signal: rates
+module: macro.features.rates
+class: Rates
+features:
+  - dgs10_change_21
+  - dgs10_vol_21
+  - t10y2y_level
+  - t10y2y_change_21
+  - t10y3m_level
+  - t10y3m_change_21
+horizons: [5, 21, 63]
+# The issue's default threshold: QLIKE at least 5% lower than the no-signal model at
+# h = 21, with Clark-West p < 0.10. This must be posted on #12 BEFORE the first run of
+# this config; do not run it until the comment is up.
+threshold:
+  horizon: 21
+  qlike_reduction: 0.05
+  clark_west_p: 0.10
