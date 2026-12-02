@@ -51,6 +51,15 @@ NYSE sessions.
 | EMBIG_VENEZUELA | BCRP | `PD04714XD` | 1998-01-02 | 2 | 3 | Not checked | |
 | EMBIG_COLOMBIA | BCRP | `PD04715XD` | 1998-01-02 | 2 | 3 | Not checked | |
 
+**MOVE.** Yahoo's `^MOVE` unadjusted close, which ICE bases on mid implied volatilities
+as of 3 p.m. ET. Yahoo's date labels do not say when a close became available, so each
+close is used one session later (*L* = 1), conservative for the 16:00 ET cutoff. A session
+with no new close carries the last one forward for at most three sessions (the series'
+carry limit); longer gaps stay missing. Of 3,776 NYSE sessions in 2003–2017, 81 have no
+close: 64 one-session gaps, six of two and one of five (2013-03-18 to 03-22). Features
+(`macro/features/move.py`) are the level, its 20-session point change and a z-score on
+the 252 sessions before *t*, which needs at least 245 available levels in the window.
+
 **VIX timing exception.** CBOE's VIX and VIX3M closes are struck at 16:15 ET, 15 minutes
 after the cutoff in CONTRIBUTING.md. They are used at lag 0 anyway: they are the
 benchmark every signal must beat, and a one-day lag would handicap the benchmark and
