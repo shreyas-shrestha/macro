@@ -46,11 +46,12 @@ does not change the label.
 ## Scorecard
 
 Scored with the shared harness (#10): `experiments/run_signal.py` with
-`configs/credit.yaml`, `configs/credit_ex_backfill.yaml` and `configs/credit_move.yaml`. Ridge on log realized
-variance; baseline log trailing RV and log VIX²; yearly expanding refit, embargo *h*;
-month-end grid; every model on identical rows; the first refit with 504 training rows is
-the one for 2003. The baseline is refit on the rows where credit exists, so its scores
-can differ slightly from other signals' runs (0.3231 here at *h* = 63, 0.3233 for #15).
+`configs/credit.yaml`, `configs/credit_ex_backfill.yaml` and
+`configs/credit_move.yaml`. Ridge on log realized variance; baseline log trailing RV and
+log VIX²; yearly expanding refit, embargo *h*; month-end grid; every model on identical
+rows; the first refit with 504 training rows is the one for 2003. The baseline is refit
+on the rows where credit exists, so its scores can differ slightly from other signals'
+runs (0.3231 here at *h* = 63, 0.3233 for #15).
 
 Development period only. Gain is the QLIKE reduction against the baseline on the same
 rows (positive is better); *p* is one-sided Clark–West; R²_OOS is on squared errors of
@@ -67,18 +68,16 @@ results/forecasts/credit_h21.csv --exclude 2007-08-01 2009-06-30`.
 | without backfill | 5 | 165 | 0.2307 | 0.2364 | −2.5% | −0.025 | 0.09 |
 | without backfill | 21 | 165 | 0.2633 | 0.2681 | −1.8% | −0.048 | 0.43 |
 | without backfill | 63 | 165 | 0.3234 | 0.3708 | −14.6% | −0.333 | 0.99 |
-| credit + MOVE | 5 | 143 | 0.2828 | 1.1929 | −322% | −0.784 | 0.98 |
-| credit + MOVE | 21 | 142 | 0.3681 | 4.5612 | −1139% | −1.703 | 0.98 |
-| credit + MOVE | 63 | 129 | 0.6597 | 7.9514 | −1105% | −2.698 | 0.98 |
-| credit + MOVE vs. + MOVE | 5 | 143 | 0.3084 | 1.1929 | −287% | −0.683 | 0.98 |
-| credit + MOVE vs. + MOVE | 21 | 142 | 0.5196 | 4.5612 | −778% | −1.326 | 0.98 |
-| credit + MOVE vs. + MOVE | 63 | 129 | 1.0229 | 7.9514 | −677% | −2.050 | 0.98 |
+| credit + MOVE | 5 | 143 | 0.2828 | 1.1929 | −321.9% | −0.784 | 0.98 |
+| credit + MOVE | 21 | 142 | 0.3681 | 4.5612 | −1139.0% | −1.703 | 0.98 |
+| credit + MOVE | 63 | 129 | 0.6597 | 7.9514 | −1105.3% | −2.698 | 0.98 |
+| credit + MOVE vs. + MOVE | 5 | 143 | 0.3084 | 1.1929 | −286.8% | −0.683 | 0.98 |
+| credit + MOVE vs. + MOVE | 21 | 142 | 0.5196 | 4.5612 | −777.8% | −1.326 | 0.98 |
+| credit + MOVE vs. + MOVE | 63 | 129 | 1.0229 | 7.9514 | −677.3% | −2.050 | 0.98 |
 
 The credit + MOVE rows start in 2006 (2007 at *h* = 63), when MOVE's history allows the
-first refit; the
-last three compare with baseline + MOVE instead of the baseline. Forecasts are in
-`results/forecasts/credit_h{5,21,63}.csv`, `credit_ex_backfill_h{5,21,63}.csv` and
-`credit_move_h{5,21,63}.csv`.
+first refit. Forecasts are in `results/forecasts/credit_h{5,21,63}.csv`,
+`credit_ex_backfill_h{5,21,63}.csv` and `credit_move_h{5,21,63}.csv`.
 
 **Label: `not-advancing`.** The primary test fails, with a gain of −1.6% against the 5%
 bar and *p* = 0.41.
@@ -107,9 +106,12 @@ bar and *p* = 0.41.
   open.
 - **Credit + MOVE breaks down in late 2008.** It is reported, not judged. Its refits
   use only the rows where every credit and MOVE feature exists, so the one for 2008
-  trains on 2003-11 to 2007-11. That fit has small negative slopes on Baa − Aaa (−0.10
-  standardized) and BAA10Y (−0.07). On 2008-10-31 those two were 23 and 16 training
-  s.d. above their means, and the *h* = 21 forecast fell to 0.003 (about 5% volatility)
-  against a realized 0.56 (75%). The five forecasts from August to December 2008 make up
-  591 of the 648 summed QLIKE loss at *h* = 21. Without them it still loses: QLIKE 0.41,
-  against 0.26 for the baseline and 0.28 for baseline + MOVE on the same rows.
+  trains on 2003-11 to 2007-11. That fit has small negative standardized slopes on
+  `baa_aaa_level` (−0.10) and `baa10y_level` (−0.07). On 2008-10-31 those two were 23
+  and 16 training s.d. above their means and took 3.5 off the log forecast (−2.37 and
+  −1.09), against +2.99 from log VIX²; `move_level` (−0.77) and log RV (−0.49) pulled
+  it down further. The *h* = 21 forecast of annualized variance fell to 0.003 (about 5%
+  volatility) against a realized 0.56 (75%). The five forecasts from August to December
+  2008 make up 591 of its 648 total QLIKE loss at *h* = 21. Without them it still loses:
+  QLIKE 0.41, against 0.26 for the baseline and 0.28 for baseline + MOVE on the same
+  rows.
