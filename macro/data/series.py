@@ -26,6 +26,7 @@ SERIES = {
     "SPX": SeriesSpec("yahoo", "^GSPC", pd.Timestamp("1985-01-02"), 0, 0),
     "VIX": SeriesSpec("yahoo", "^VIX", pd.Timestamp("1990-01-02"), 0, 0),
     "VIX3M": SeriesSpec("yahoo", "^VIX3M", pd.Timestamp("2006-07-17"), 0, 0),
+    "SPY_TR": SeriesSpec("yahoo_adjusted", "SPY", pd.Timestamp("1993-01-29"), 0, 0),
     "MOVE": SeriesSpec("yahoo", "^MOVE", pd.Timestamp("2002-11-12"), 1, 3),
     "BAA10Y": SeriesSpec("fred", "BAA10Y", pd.Timestamp("1990-01-02"), 1, 3),
     "DBAA": SeriesSpec("fred", "DBAA", pd.Timestamp("1990-01-02"), 1, 3),
@@ -34,6 +35,7 @@ SERIES = {
     "T10Y2Y": SeriesSpec("fred", "T10Y2Y", pd.Timestamp("1990-01-02"), 1, 3),
     "T10Y3M": SeriesSpec("fred", "T10Y3M", pd.Timestamp("1990-01-02"), 1, 3),
     "CPFF": SeriesSpec("fred", "CPFF", pd.Timestamp("1997-01-02"), 1, 3),
+    "DTB3": SeriesSpec("fred", "DTB3", pd.Timestamp("1990-01-02"), 1, 3),
     "NFCI": SeriesSpec("alfred", "NFCI", pd.Timestamp("1990-01-02"), 1, 10),
     "ANFCI": SeriesSpec("alfred", "ANFCI", pd.Timestamp("1990-01-02"), 1, 10),
     "ANFCI_REVISED": SeriesSpec("revised", "ANFCI", pd.Timestamp("1990-01-02"), 1, 10),
@@ -55,6 +57,7 @@ SERIES = {
 # observation order.
 FETCHERS = {
     "yahoo": yahoo.fetch,
+    "yahoo_adjusted": yahoo.fetch_adjusted,
     "fred": fred.fetch,
     "claims": claims.fetch,
     "alfred": alfred.fetch,

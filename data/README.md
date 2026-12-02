@@ -28,6 +28,7 @@ NYSE sessions.
 | SPX | Yahoo | `^GSPC` | 1985-01-02 | 0 | 0 | No | Price index, 16:00 close |
 | VIX | Yahoo | `^VIX` | 1990-01-02 | 0 | 0 | No | 16:15 close; see below |
 | VIX3M | Yahoo | `^VIX3M` | 2006-07-17 | 0 | 0 | No | 16:15 close; formerly VXV, full history under `^VIX3M` |
+| SPY_TR | Yahoo | `SPY` | 1993-01-29 | 0 | 0 | Rescaled | Adjusted close (dividends and splits); strategy P&L only, see below |
 | MOVE | Yahoo | `^MOVE` | 2002-11-12 | 1 | 3 | No | Published after the equity close; 81 missing sessions 2002–2017, one gap of 5 |
 | BAA10Y | FRED | `BAA10Y` | 1990-01-02 | 1 | 3 | No | Baa minus 10-year Treasury |
 | DBAA | FRED | `DBAA` | 1990-01-02 | 1 | 3 | No | Moody's seasoned Baa yield |
@@ -36,6 +37,7 @@ NYSE sessions.
 | T10Y2Y | FRED | `T10Y2Y` | 1990-01-02 | 1 | 3 | No | 10-year minus 2-year |
 | T10Y3M | FRED | `T10Y3M` | 1990-01-02 | 1 | 3 | No | 10-year minus 3-month |
 | CPFF | FRED | `CPFF` | 1997-01-02 | 1 | 3 | No | 3-month commercial paper minus fed funds; 16 missing sessions in Nov 2008–Jan 2009, one gap of 9 |
+| DTB3 | FRED | `DTB3` | 1990-01-02 | 1 | 3 | No | 3-month T-bill, secondary market, discount basis (%); strategy cash rate (#19) |
 | NFCI | ALFRED | `NFCI` | 1990-01-02 | 1 | 10 | Yes | Weekly; first ALFRED vintage 2011-06-02 |
 | ANFCI | ALFRED | `ANFCI` | 1990-01-02 | 1 | 10 | Yes | NFCI adjusted for economic conditions; first ALFRED vintage 2011-06-02 |
 | ANFCI_REVISED | FRED | `ANFCI` | 1990-01-02 | 1 | 10 | Yes | Revised history, **not point in time**; exploratory runs only, see below |
@@ -59,6 +61,12 @@ carry limit); longer gaps stay missing. Of 3,776 NYSE sessions in 2003–2017, 8
 close: 64 one-session gaps, six of two and one of five (2013-03-18 to 03-22). Features
 (`macro/features/move.py`) are the level, its 20-session point change and a z-score on
 the 252 sessions before *t*, which needs at least 245 available levels in the window.
+
+**SPY_TR (strategy P&L only).** Yahoo's `SPY` "Adj Close", a total-return index:
+day-over-day ratios include dividends. Yahoo rescales the whole history whenever a new
+dividend is paid, so cached levels differ from a later download while returns do not.
+It values the #19 strategy's positions and is never a signal input. DTB3 is the cash
+rate for the same strategy (`macro.strategy.vol_target.cash_returns`).
 
 **VIX timing exception.** CBOE's VIX and VIX3M closes are struck at 16:15 ET, 15 minutes
 after the cutoff in CONTRIBUTING.md. They are used at lag 0 anyway: they are the
