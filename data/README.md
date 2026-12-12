@@ -137,7 +137,10 @@ latest value was 2026-09-03), dates values on every weekday including US and Per
 holidays, and sometimes repeats a stale value. Holiday-dated values only matter when the
 next session has none. Whether BCRP revises past values is not checked yet;
 `experiments/em_spreads_diagnostics.py` saves a snapshot of each download and compares a
-later refresh against the oldest one (#17). BCRP discontinued the global series (EMBIG,
+later refresh against the oldest one (#17). Through 2017 every EMBIG series has a value on
+every NYSE session. Runs of repeated values are short (mostly 3–4 days, often around US
+Thanksgiving), except Chile (up to 11 days in 2006) and the discontinued global series
+(130 days from 2006-01-31). BCRP discontinued the global series (EMBIG,
 `PD04707XD`) in January 2017 and lists "Economías emergentes" (`PD38580XD`, EMBIG_EM) as
 its continuing all-EM series; #17 uses that. BCRP's terms of use allow full or partial
 reproduction without permission as long as the source is cited, and leave responsibility

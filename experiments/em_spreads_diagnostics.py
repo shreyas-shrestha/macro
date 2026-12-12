@@ -51,7 +51,7 @@ def series_report(name: str, values: pd.Series) -> None:
     missing = sessions.difference(values.index)
     runs = pd.Series(sessions.isin(missing)).groupby((~sessions.isin(missing)).cumsum()).sum()
     closed = values.index.difference(nyse_sessions(values.index[0], values.index[-1]))
-    closed_weekdays = closed[closed.dayofweek < 5]
+    closed_weekdays = closed[closed.day_of_week < 5]
     stale = stale_runs(values)
     longest = int(stale.max()) if len(stale) else 0
     print(
