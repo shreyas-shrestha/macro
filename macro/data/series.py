@@ -48,6 +48,8 @@ SERIES = {
     "EMBIG_MEXICO": SeriesSpec("bcrp", "PD04713XD", pd.Timestamp("1998-01-02"), 2, 3),
     "EMBIG_VENEZUELA": SeriesSpec("bcrp", "PD04714XD", pd.Timestamp("1998-01-02"), 2, 3),
     "EMBIG_COLOMBIA": SeriesSpec("bcrp", "PD04715XD", pd.Timestamp("1998-01-02"), 2, 3),
+    "EMBIG_CHILE": SeriesSpec("bcrp", "PD38581XD", pd.Timestamp("1999-05-28"), 2, 3),
+    "EMBIG_EM": SeriesSpec("bcrp", "PD38580XD", pd.Timestamp("1998-01-02"), 2, 3),
 }
 
 # A fetcher takes (source_id, start, end) and returns floats indexed by stamp date:

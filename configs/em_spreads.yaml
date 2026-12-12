@@ -1,0 +1,10 @@
+# EM sovereign spreads (#17): do EMBIG spreads add to VIX + realized vol?
+# Threshold posted on #17 before running.
+signal: em_spreads
+module: macro.features.em_spreads
+class: EmSpreads
+horizons: [5, 21, 63]
+threshold:
+  horizon: 21
+  qlike_reduction: 0.05
+  clark_west_p: 0.10
