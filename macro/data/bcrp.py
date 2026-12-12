@@ -5,6 +5,8 @@ import urllib.request
 
 import pandas as pd
 
+from macro.config import load_env
+
 API = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api"
 MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"]
 USER_AGENT = "macro-research (https://github.com/shreyas-shrestha/macro)"
@@ -12,6 +14,7 @@ USER_AGENT = "macro-research (https://github.com/shreyas-shrestha/macro)"
 
 def fetch(code: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.Series:
     """Values of series ``code`` dated ``start`` through ``end`` inclusive."""
+    load_env()  # SSL_CERT_FILE from .env, for Python builds without system certificates
     url = f"{API}/{code}/json/{start:%Y-%m-%d}/{end:%Y-%m-%d}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as r:

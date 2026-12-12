@@ -53,6 +53,14 @@ def test_bcrp_fetch_requests_the_range_and_trims(respond):
     assert list(out) == [1.0]
 
 
+def test_bcrp_fetch_loads_env_for_certificates(respond, monkeypatch):
+    calls = []
+    monkeypatch.setattr(bcrp, "load_env", lambda: calls.append(1) or True)
+    respond({"periods": [{"name": "01.Dic.17", "values": ["300"]}]})
+    bcrp.fetch("PD04708XD", pd.Timestamp("2017-12-01"), pd.Timestamp("2017-12-31"))
+    assert calls
+
+
 def test_bcrp_non_json_page_raises(respond):
     respond(b"<html>challenge</html>")
     with pytest.raises(RuntimeError, match="PD04708XD"):

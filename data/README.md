@@ -41,7 +41,7 @@ NYSE sessions.
 | ANFCI_REVISED | FRED | `ANFCI` | 1990-01-02 | 1 | 10 | Yes | Revised history, **not point in time**; exploratory runs only, see below |
 | ICSA | ALFRED | `ICSA` | 1990-01-02 | 1 | 10 | Yes | Weekly initial claims; first ALFRED vintage 2009-06-04 |
 | ICNSA | FRED, ALFRED | `ICNSA` | 1988-01-02 | 1 | 10 | Yes | Weekly initial claims, not seasonally adjusted; first releases from 2009-05-30; stamped by release day, see below |
-| EMBIG | BCRP | `PD04707XD` | 1998-01-02 | 2 | 3 | Not checked | Global; BCRP has nothing after 2017-01-09, so #17 uses the regional series |
+| EMBIG | BCRP | `PD04707XD` | 1998-01-02 | 2 | 3 | Not checked | Global, discontinued by BCRP (nothing after 2017-01-09); superseded by EMBIG_EM |
 | EMBIG_LATAM | BCRP | `PD04708XD` | 1998-01-02 | 2 | 3 | Not checked | Latin America |
 | EMBIG_PERU | BCRP | `PD04709XD` | 1998-01-02 | 2 | 3 | Not checked | |
 | EMBIG_ARGENTINA | BCRP | `PD04710XD` | 1998-01-02 | 2 | 3 | Not checked | |
@@ -50,6 +50,8 @@ NYSE sessions.
 | EMBIG_MEXICO | BCRP | `PD04713XD` | 1998-01-02 | 2 | 3 | Not checked | |
 | EMBIG_VENEZUELA | BCRP | `PD04714XD` | 1998-01-02 | 2 | 3 | Not checked | |
 | EMBIG_COLOMBIA | BCRP | `PD04715XD` | 1998-01-02 | 2 | 3 | Not checked | |
+| EMBIG_CHILE | BCRP | `PD38581XD` | 1999-05-28 | 2 | 3 | Not checked | |
+| EMBIG_EM | BCRP | `PD38580XD` | 1998-01-02 | 2 | 3 | Not checked | "Economías emergentes": BCRP's continuing all-EM series, used by #17 in place of EMBIG |
 
 **MOVE.** Yahoo's `^MOVE` unadjusted close, which ICE bases on mid implied volatilities
 as of 3 p.m. ET. Yahoo's date labels do not say when a close became available, so each
@@ -133,5 +135,14 @@ J.P. Morgan subscribers after the US close on *s*, so *L* = 1 is the true lag an
 *L* = 2 used here is conservative. BCRP itself posts weeks late (in November 2026 its
 latest value was 2026-09-03), dates values on every weekday including US and Peruvian
 holidays, and sometimes repeats a stale value. Holiday-dated values only matter when the
-next session has none. Whether BCRP revises past values is not checked; #17 should
-compare a later refresh against its cached download.
+next session has none. Whether BCRP revises past values is not checked yet;
+`experiments/em_spreads_diagnostics.py` saves a snapshot of each download and compares a
+later refresh against the oldest one (#17). Through 2017 every EMBIG series has a value on
+every NYSE session. Runs of repeated values are short (mostly 3–4 days, often around US
+Thanksgiving), except Chile (up to 11 days in 2006) and the discontinued global series
+(130 days from 2006-01-31). BCRP discontinued the global series (EMBIG,
+`PD04707XD`) in January 2017 and lists "Economías emergentes" (`PD38580XD`, EMBIG_EM) as
+its continuing all-EM series; #17 uses that. BCRP's terms of use allow full or partial
+reproduction without permission as long as the source is cited, and leave responsibility
+for externally sourced statistics with the original provider (here J.P. Morgan):
+https://estadisticas.bcrp.gob.pe/estadisticas/series/ayuda/condiciones-de-uso
